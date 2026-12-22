@@ -174,6 +174,19 @@ Through this project, I gained practical experience in:
 - REST-style route handling
 - Git and GitHub version control
 
+## 📸 Project Screenshots
+
+1. [Home Page](screenshots/home-page.webp.png)
+2. [Login Page](screenshots/login-page.png)
+3. [Registration Page](screenshots/register-page.png)
+4. [Candidate Dashboard](screenshots/candidate-dashboard.png)
+5. [Find Jobs Page](screenshots/jobs-page.png)
+6. [My Applications](screenshots/my-applications.png)
+7. [Recruiter Dashboard](screenshots/recruiter-dashboard.png)
+8. [Recruiter Applicants](screenshots/recruiter-applicants.png)
+9. [Interviews Page](screenshots/interviews-page.png)
+
+
 ## 👩‍💻 Developer
 
 **Sonam Patil**
