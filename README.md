@@ -22,7 +22,7 @@ The application includes authentication, database integration, job management, a
 
 ### Homepage
 
-![CareerLaunch Homepage](screenshots/home-page.webp)
+![CareerLaunch Homepage](screenshots/home-page.webp.png)
 
 
 ## ✨ Features
