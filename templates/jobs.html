@@ -1,0 +1,682 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Find Jobs | CareerLaunch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0b1120;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #111827;
+            border-bottom: 1px solid #263244;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .navbar h2 {
+            margin: 0;
+            color: #60a5fa;
+            font-size: 25px;
+        }
+
+        .navbar div {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .navbar a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .navbar a:hover {
+            color: #60a5fa;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .jobs-hero {
+            background: linear-gradient(135deg, #172554, #111827);
+            border: 1px solid #263244;
+            border-radius: 18px;
+            padding: 35px;
+            margin-bottom: 30px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background: #1e3a8a;
+            color: #bfdbfe;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .jobs-hero h1 {
+            font-size: 34px;
+            color: #f8fafc;
+            margin: 0 0 12px;
+        }
+
+        .jobs-hero p {
+            color: #cbd5e1;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .job-search-form {
+            display: grid;
+            grid-template-columns: 2fr 1.3fr auto;
+            gap: 12px;
+            background: #111827;
+            border: 1px solid #263244;
+            padding: 18px;
+            border-radius: 14px;
+            margin-bottom: 30px;
+        }
+
+        .job-search-form input {
+            width: 100%;
+            padding: 14px;
+            background: #0b1120;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .job-search-form input:focus {
+            border-color: #3b82f6;
+        }
+
+        .job-search-form input::placeholder {
+            color: #64748b;
+        }
+
+        .search-btn {
+            padding: 14px 22px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .flash-message {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .flash-message.success {
+            background: #064e3b;
+            color: #a7f3d0;
+            border: 1px solid #047857;
+        }
+
+        .flash-message.error {
+            background: #7f1d1d;
+            color: #fecaca;
+            border: 1px solid #dc2626;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .results-header h2 {
+            color: #f8fafc;
+            margin: 0;
+            font-size: 23px;
+        }
+
+        .results-label {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .job-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .job-card {
+            background: #111827;
+            border: 1px solid #263244;
+            border-radius: 16px;
+            padding: 25px;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .job-card:hover {
+            transform: translateY(-4px);
+            border-color: #3b82f6;
+        }
+
+        .job-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .job-card h3 {
+            color: #f8fafc;
+            font-size: 21px;
+            margin: 0 0 8px;
+        }
+
+        .company-name {
+            color: #60a5fa;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .job-type-badge {
+            background: #1e293b;
+            color: #cbd5e1;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        /* Job Status Badges */
+        .job-status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+
+        .job-status.active {
+            background: #14532d;
+            color: #bbf7d0;
+            border: 1px solid #22c55e;
+        }
+
+        .job-status.closed {
+            background: #7f1d1d;
+            color: #fecaca;
+            border: 1px solid #ef4444;
+        }
+
+        .job-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 25px;
+    padding: 20px 0;
+    margin-bottom: 10px;
+    border-top: 1px solid #263244;
+    border-bottom: 1px solid #263244;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 5px 0;
+    min-width: 0;
+}
+
+.detail-label {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.detail-value {
+    color: #e2e8f0;
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+        .section-title {
+            color: #f8fafc;
+            font-size: 14px;
+            margin: 20px 0 10px;
+        }
+
+        .skills-box {
+            background: #0b1120;
+            border: 1px solid #263244;
+            padding: 13px;
+            border-radius: 9px;
+            color: #93c5fd;
+            font-size: 13px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .job-description {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .job-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.job-actions form {
+    margin: 0;
+    min-width: 0;
+}
+
+.job-actions button,
+.job-actions a {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+        .apply-btn,
+        .save-btn,
+        .closed-btn {
+            display: inline-block;
+            width: 100%;
+            padding: 12px;
+            border-radius: 9px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .apply-btn {
+            background: #2563eb;
+            color: white;
+            border: 1px solid #2563eb;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .apply-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .save-btn {
+            background: transparent;
+            color: #93c5fd;
+            border: 1px solid #3b82f6;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .save-btn:hover {
+            background: #172554;
+        }
+
+        .closed-btn {
+            background: #1e293b;
+            color: #fca5a5;
+            border: 1px solid #7f1d1d;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 55px 25px;
+            background: #111827;
+            border: 1px dashed #334155;
+            border-radius: 16px;
+        }
+
+        .empty-state h3 {
+            color: #f8fafc;
+            font-size: 22px;
+        }
+
+        .empty-state p {
+            color: #94a3b8;
+        }
+
+        .clear-search {
+            display: inline-block;
+            margin-top: 15px;
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .clear-search:hover {
+            text-decoration: underline;
+        }
+
+        .page-footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            border-top: 1px solid #263244;
+            margin-top: 50px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 800px) {
+            .job-list {
+                grid-template-columns: 1fr;
+            }
+
+            .job-search-form {
+                grid-template-columns: 1fr;
+            }
+
+            .jobs-hero h1 {
+                font-size: 28px;
+            }
+
+            .main-container {
+                margin-top: 25px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 16px 5%;
+            }
+
+            .navbar div {
+                gap: 12px;
+            }
+
+            .jobs-hero {
+                padding: 22px;
+            }
+
+            .job-card {
+                padding: 18px;
+            }
+
+            .job-details {
+                grid-template-columns: 1fr;
+            }
+
+            .job-actions {
+    grid-template-columns: 1fr;
+}
+            }
+        
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <h2>CareerLaunch</h2>
+
+        <div>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('my_applications') }}">My Applications</a>
+            <a href="{{ url_for('saved_jobs') }}">Saved Jobs</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+
+        <!-- Hero Section -->
+        <div class="jobs-hero">
+            <span class="hero-tag">CAREER OPPORTUNITIES</span>
+
+            <h1>Find Your Next Opportunity</h1>
+
+            <p>
+                Discover jobs that match your skills, explore new opportunities,
+                and take the next step in your professional journey.
+            </p>
+        </div>
+
+        <!-- Search Form -->
+        <form method="GET"
+              action="{{ url_for('jobs') }}"
+              class="job-search-form">
+
+            <input
+                type="text"
+                name="keyword"
+                placeholder="🔍 Search job title or company"
+                value="{{ keyword }}"
+            >
+
+            <input
+                type="text"
+                name="location"
+                placeholder="📍 Enter location"
+                value="{{ location }}"
+            >
+
+            <button type="submit" class="search-btn">
+                Search Jobs →
+            </button>
+        </form>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Results Heading -->
+        <div class="results-header">
+            <h2>Available Opportunities</h2>
+
+            <span class="results-label">
+                Explore jobs and find your match
+            </span>
+        </div>
+
+        <!-- Job Listings -->
+        <div class="job-list">
+
+            {% for job in jobs %}
+
+                {% set current_status = (job.status or 'Active')|lower %}
+
+                <div class="job-card">
+
+                    <!-- Job Header -->
+                    <div class="job-card-header">
+
+                        <div>
+                            <h3>{{ job.job_title }}</h3>
+
+                            <div class="company-name">
+                                {{ job.company_name }}
+                            </div>
+
+                            <span class="job-status {{ current_status }}">
+                                {{ current_status|title }}
+                            </span>
+                        </div>
+
+                        <span class="job-type-badge">
+    Work Mode: {{ job.job_type or 'Not specified' }}
+</span>
+
+                    </div>
+
+                    <!-- Job Details -->
+                    <!-- JOB DETAILS -->
+<div class="job-details">
+
+    <div class="detail-item">
+        <span class="detail-label">📍 Office Location</span>
+        <span class="detail-value">
+            {{ job.location or 'Not specified' }}
+        </span>
+    </div>
+
+    <div class="detail-item">
+        <span class="detail-label">💰 Salary</span>
+        <span class="detail-value">
+            {{ job.salary or 'Not specified' }}
+        </span>
+    </div>
+
+    <div class="detail-item">
+        <span class="detail-label">💼 Experience Required</span>
+        <span class="detail-value">
+            {% set min_exp = job.min_experience|default(0, true)|int %}
+            {% set max_exp = job.max_experience|default(0, true)|int %}
+
+            {% if min_exp == 0 and max_exp == 0 %}
+                Fresher (0 years)
+            {% else %}
+                {{ min_exp }}–{{ max_exp }} years
+            {% endif %}
+        </span>
+    </div>
+
+    <div class="detail-item">
+        <span class="detail-label">🎓 Education Required</span>
+        <span class="detail-value">
+            {{ job.education_requirement or 'Any Education' }}
+        </span>
+    </div>
+
+    <div class="detail-item">
+        <span class="detail-label">👥 Vacancies</span>
+        <span class="detail-value">
+            {{ job.vacancies or 1 }} Positions
+        </span>
+    </div>
+
+</div>
+                    <!-- Skills -->
+                    <h4 class="section-title">Required Skills</h4>
+
+                    <div class="skills-box">
+                        {{ job.required_skills or 'Not specified' }}
+                    </div>
+
+                    <!-- Description -->
+                    <h4 class="section-title">Job Description</h4>
+
+                    <p class="job-description">
+                        {{ job.job_description or 'No description available.' }}
+                    </p>
+
+                    <!-- Actions -->
+                    <div class="job-actions">
+
+                        {% if current_status == 'active' %}
+
+                            <form method="POST"
+                                  action="{{ url_for('apply_job', job_id=job.id) }}">
+
+                                <button type="submit" class="apply-btn">
+                                    Apply Now →
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <button type="button"
+                                    class="closed-btn"
+                                    disabled>
+                                Applications Closed
+                            </button>
+
+                        {% endif %}
+
+                        <a href="{{ url_for('save_job', job_id=job.id) }}"
+                           class="save-btn">
+                            ☆ Save Job
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <!-- Empty State -->
+                <div class="empty-state">
+
+                    <h3>No Jobs Found</h3>
+
+                    <p>
+                        We couldn't find jobs matching your search.
+                        Try a different job title or location.
+                    </p>
+
+                    <a href="{{ url_for('jobs') }}" class="clear-search">
+                        Clear Search →
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="page-footer">
+        © 2026 CareerLaunch | Smart Career & Job Application Management System
+    </footer>
+
+</body>
+</html>

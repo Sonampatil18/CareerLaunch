@@ -1,0 +1,630 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Applications | CareerLaunch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0b1120;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: #111827;
+            border-bottom: 1px solid #263244;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .navbar h2 {
+            margin: 0;
+            color: #60a5fa;
+            font-size: 25px;
+        }
+
+        .navbar div {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .navbar a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .navbar a:hover {
+            color: #60a5fa;
+        }
+
+        /* Main Container */
+        .dashboard-container {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #f8fafc;
+        }
+
+        .page-header p {
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .header-tag {
+            display: inline-block;
+            background: #172554;
+            color: #93c5fd;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        /* Flash Messages */
+        .flash-message {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .flash-message.success {
+            background: #064e3b;
+            color: #a7f3d0;
+            border: 1px solid #047857;
+        }
+
+        .flash-message.error {
+            background: #7f1d1d;
+            color: #fecaca;
+            border: 1px solid #dc2626;
+        }
+
+        /* Application Cards */
+        .job-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .application-card {
+            background: #111827;
+            border: 1px solid #263244;
+            border-radius: 16px;
+            padding: 25px;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .application-card:hover {
+            transform: translateY(-4px);
+            border-color: #3b82f6;
+        }
+
+        .application-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .application-card h3 {
+            margin: 0 0 8px;
+            color: #f8fafc;
+            font-size: 21px;
+        }
+
+        .company-name {
+            color: #60a5fa;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-label {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .status-applied {
+            background: #172554;
+            color: #93c5fd;
+        }
+
+        .status-review {
+            background: #78350f;
+            color: #fcd34d;
+        }
+
+        .status-shortlisted {
+            background: #064e3b;
+            color: #6ee7b7;
+        }
+
+        .status-selected {
+            background: #065f46;
+            color: #a7f3d0;
+        }
+
+        .status-rejected {
+            background: #7f1d1d;
+            color: #fca5a5;
+        }
+
+        .status-withdrawn {
+            background: #374151;
+            color: #d1d5db;
+        }
+
+        /* Application Details */
+        .application-details {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+            padding: 18px 0;
+            border-top: 1px solid #263244;
+            border-bottom: 1px solid #263244;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .detail-label {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .detail-value {
+            color: #e2e8f0;
+            font-size: 14px;
+            font-weight: 500;
+            overflow-wrap: anywhere;
+        }
+
+        /* Timeline */
+        .application-timeline {
+            margin-top: 22px;
+            padding: 20px;
+            background: #0b1120;
+            border: 1px solid #263244;
+            border-radius: 12px;
+        }
+
+        .application-timeline h4 {
+            margin: 0 0 20px;
+            color: #f8fafc;
+            font-size: 15px;
+        }
+
+        .timeline-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 17px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .timeline-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-step p {
+            margin: 0;
+        }
+
+        .timeline-dot {
+            width: 13px;
+            height: 13px;
+            min-width: 13px;
+            border-radius: 50%;
+            background: #1e293b;
+            border: 2px solid #64748b;
+        }
+
+        .timeline-step.active {
+            color: #60a5fa;
+            font-weight: 600;
+        }
+
+        .timeline-step.active .timeline-dot {
+            background: #3b82f6;
+            border-color: #60a5fa;
+        }
+
+        .timeline-step.rejected {
+            color: #f87171;
+        }
+
+        .timeline-step.rejected .timeline-dot {
+            background: #dc2626;
+            border-color: #f87171;
+        }
+
+        .timeline-step.withdrawn {
+            color: #d1d5db;
+        }
+
+        .timeline-step.withdrawn .timeline-dot {
+            background: #6b7280;
+            border-color: #9ca3af;
+        }
+
+        /* Withdraw Button */
+        .withdraw-form {
+            margin-top: 20px;
+        }
+
+        .withdraw-btn {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: 1px solid #dc2626;
+            color: #f87171;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .withdraw-btn:hover {
+            background: #7f1d1d;
+            color: white;
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 25px;
+            background: #111827;
+            border: 1px dashed #334155;
+            border-radius: 16px;
+        }
+
+        .empty-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            color: #f8fafc;
+            font-size: 22px;
+        }
+
+        .empty-state p {
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .explore-btn {
+            display: inline-block;
+            padding: 12px 22px;
+            background: #2563eb;
+            color: white;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .explore-btn:hover {
+            background: #1d4ed8;
+        }
+
+        /* Footer */
+        .page-footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            border-top: 1px solid #263244;
+            margin-top: 50px;
+            font-size: 13px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 800px) {
+            .job-list {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-container {
+                margin-top: 25px;
+            }
+
+            .page-header h1 {
+                font-size: 27px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 16px 5%;
+            }
+
+            .navbar div {
+                gap: 12px;
+            }
+
+            .application-card {
+                padding: 18px;
+            }
+
+            .application-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <h2>CareerLaunch</h2>
+
+        <div>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('jobs') }}">Find Jobs</a>
+            <a href="{{ url_for('saved_jobs') }}">Saved Jobs</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="dashboard-container">
+
+        <div class="page-header">
+            <span class="header-tag">CANDIDATE PORTAL</span>
+
+            <h1>My Applications</h1>
+
+            <p>
+                Track your job applications, monitor hiring progress,
+                and stay updated on your career opportunities.
+            </p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Applications -->
+        <div class="job-list">
+
+            {% for application in applications %}
+
+                <div class="application-card">
+
+                    <!-- Application Header -->
+                    <div class="application-top">
+
+                        <div>
+                            <h3>{{ application.job_title }}</h3>
+
+                            <div class="company-name">
+                                {{ application.company_name }}
+                            </div>
+                        </div>
+
+                        <span class="status-label
+                            {% if application.status == 'Applied' %}
+                                status-applied
+                            {% elif application.status == 'Under Review' %}
+                                status-review
+                            {% elif application.status == 'Shortlisted' %}
+                                status-shortlisted
+                            {% elif application.status == 'Selected' %}
+                                status-selected
+                            {% elif application.status == 'Rejected' %}
+                                status-rejected
+                            {% elif application.status == 'Withdrawn' %}
+                                status-withdrawn
+                            {% endif %}">
+                            {{ application.status }}
+                        </span>
+
+                    </div>
+
+                    <!-- Application Details -->
+                    <div class="application-details">
+
+                        <div class="detail-item">
+                            <span class="detail-label">📍 Location</span>
+
+                            <span class="detail-value">
+                                {{ application.location or 'Not specified' }}
+                            </span>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">💰 Salary</span>
+
+                            <span class="detail-value">
+                                {{ application.salary or 'Not specified' }}
+                            </span>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">📅 Applied Date</span>
+
+                            <span class="detail-value">
+                                {{ application.applied_at }}
+                            </span>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">📄 Application Status</span>
+
+                            <span class="detail-value">
+                                {{ application.status }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <!-- Withdraw Application -->
+                    {% if application.status in ['Applied', 'Under Review'] %}
+
+                        <form class="withdraw-form"
+                              method="POST"
+                              action="{{ url_for('withdraw_application', application_id=application.id) }}"
+                              onsubmit="return confirm('Are you sure you want to withdraw this application?');">
+
+                            <button type="submit" class="withdraw-btn">
+                                Withdraw Application
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                    <!-- Application Timeline -->
+                    <div class="application-timeline">
+
+                        <h4>Application Progress</h4>
+
+                        {% if application.status == 'Withdrawn' %}
+
+                            <div class="timeline-step active">
+                                <span class="timeline-dot"></span>
+                                <p>Applied</p>
+                            </div>
+
+                            <div class="timeline-step withdrawn">
+                                <span class="timeline-dot"></span>
+                                <p>Withdrawn</p>
+                            </div>
+
+                        {% elif application.status == 'Rejected' %}
+
+                            <div class="timeline-step active">
+                                <span class="timeline-dot"></span>
+                                <p>Applied</p>
+                            </div>
+
+                            <div class="timeline-step rejected">
+                                <span class="timeline-dot"></span>
+                                <p>Rejected</p>
+                            </div>
+
+                        {% else %}
+
+                            <div class="timeline-step
+                                {% if application.status in ['Applied', 'Under Review', 'Shortlisted', 'Selected'] %}
+                                    active
+                                {% endif %}">
+
+                                <span class="timeline-dot"></span>
+                                <p>Applied</p>
+                            </div>
+
+                            <div class="timeline-step
+                                {% if application.status in ['Under Review', 'Shortlisted', 'Selected'] %}
+                                    active
+                                {% endif %}">
+
+                                <span class="timeline-dot"></span>
+                                <p>Under Review</p>
+                            </div>
+
+                            <div class="timeline-step
+                                {% if application.status in ['Shortlisted', 'Selected'] %}
+                                    active
+                                {% endif %}">
+
+                                <span class="timeline-dot"></span>
+                                <p>Shortlisted</p>
+                            </div>
+
+                            <div class="timeline-step
+                                {% if application.status == 'Selected' %}
+                                    active
+                                {% endif %}">
+
+                                <span class="timeline-dot"></span>
+                                <p>Selected</p>
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <!-- Empty State -->
+                <div class="empty-state">
+
+                    <div class="empty-icon">📂</div>
+
+                    <h3>No Applications Yet</h3>
+
+                    <p>
+                        You haven't applied for any jobs yet.
+                        Start exploring opportunities and take the next step
+                        in your career.
+                    </p>
+
+                    <a href="{{ url_for('jobs') }}" class="explore-btn">
+                        Explore Jobs →
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="page-footer">
+        © 2026 CareerLaunch | Smart Career & Job Application Management System
+    </footer>
+
+</body>
+</html>

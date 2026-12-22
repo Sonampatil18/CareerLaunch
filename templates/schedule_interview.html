@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Schedule Interview | CareerLaunch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #080e1c;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        .schedule-page {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        /* Back Navigation */
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 25px;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .back-link:hover {
+            color: #60a5fa;
+            transform: translateX(-3px);
+        }
+
+        /* Main Layout */
+
+        .schedule-layout {
+            display: grid;
+            grid-template-columns: 0.85fr 1.5fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        /* Left Information Panel */
+
+        .schedule-sidebar {
+            background: linear-gradient(145deg, #14243e, #0d1727);
+            border: 1px solid #263b5b;
+            border-radius: 18px;
+            padding: 28px;
+            position: sticky;
+            top: 25px;
+        }
+
+        .sidebar-icon {
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            font-size: 25px;
+            margin-bottom: 22px;
+        }
+
+        .schedule-sidebar h2 {
+            color: #f8fafc;
+            font-size: 25px;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .schedule-sidebar > p {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            background: #263b5b;
+            margin: 22px 0;
+        }
+
+        .sidebar-feature {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .feature-icon {
+            color: #60a5fa;
+            font-size: 18px;
+            min-width: 22px;
+        }
+
+        .sidebar-feature h4 {
+            color: #e2e8f0;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-feature p {
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* Main Form Card */
+
+        .schedule-card {
+            background: #101a2b;
+            border: 1px solid #26374f;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-header {
+            padding: 27px 30px;
+            border-bottom: 1px solid #26374f;
+            background: linear-gradient(
+                135deg,
+                rgba(37, 99, 235, 0.10),
+                transparent
+            );
+        }
+
+        .form-header h1 {
+            color: #f8fafc;
+            font-size: 27px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .form-body {
+            padding: 28px 30px;
+        }
+
+        /* Candidate Information */
+
+        .candidate-info {
+            background: #0b1322;
+            border: 1px solid #26374f;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 27px;
+        }
+
+        .candidate-info-title {
+            color: #60a5fa;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .candidate-info p {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .candidate-info p:last-child {
+            margin-bottom: 0;
+        }
+
+        .candidate-info strong {
+            color: #94a3b8;
+            min-width: 90px;
+        }
+
+        .candidate-info span {
+            color: #f1f5f9;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        /* Form Fields */
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .required-star {
+            color: #f87171;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px 14px;
+            background: #0b1322;
+            color: #e2e8f0;
+            border: 1px solid #2b3c54;
+            border-radius: 9px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: 0.25s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #64748b;
+        }
+
+        .form-group select option {
+            background: #101a2b;
+            color: #e2e8f0;
+        }
+
+        .form-group textarea {
+            min-height: 110px;
+            resize: vertical;
+            line-height: 1.7;
+        }
+
+        .field-hint {
+            display: block;
+            color: #64748b;
+            font-size: 11px;
+            margin-top: 7px;
+            line-height: 1.6;
+        }
+
+        /* Form Button */
+
+        .schedule-button {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 18px;
+            margin-top: 5px;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #ffffff;
+            border: 1px solid #3b82f6;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .schedule-button:hover {
+            background: linear-gradient(135deg, #1d4ed8, #4338ca);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .schedule-button:active {
+            transform: translateY(0);
+        }
+
+        .form-footer {
+            color: #64748b;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.6;
+            margin-top: 18px;
+        }
+
+        /* Responsive Design */
+
+        @media (max-width: 800px) {
+            .schedule-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .schedule-sidebar {
+                position: static;
+            }
+
+            .schedule-sidebar h2 {
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .schedule-page {
+                padding: 12px;
+                margin: 20px auto;
+            }
+
+            .schedule-sidebar {
+                padding: 20px;
+            }
+
+            .form-header {
+                padding: 22px 20px;
+            }
+
+            .form-header h1 {
+                font-size: 23px;
+            }
+
+            .form-body {
+                padding: 20px;
+            }
+
+            .candidate-info {
+                padding: 14px;
+            }
+
+            .candidate-info strong {
+                min-width: 75px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="schedule-page">
+
+    <!-- Back Navigation -->
+
+    <a href="{{ url_for('recruiter_applicants') }}"
+       class="back-link">
+        ← Back to Applicants
+    </a>
+
+    <div class="schedule-layout">
+
+        <!-- Left Sidebar -->
+
+        <aside class="schedule-sidebar">
+
+            <div class="sidebar-icon">
+                📅
+            </div>
+
+            <h2>Plan Your Next Great Hire</h2>
+
+            <p>
+                Schedule a professional interview with your shortlisted
+                candidate. Choose a suitable date, interview format,
+                and provide the necessary details.
+            </p>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-feature">
+                <div class="feature-icon">◷</div>
+                <div>
+                    <h4>Flexible Scheduling</h4>
+                    <p>Choose the best date and time for your candidate.</p>
+                </div>
+            </div>
+
+            <div class="sidebar-feature">
+                <div class="feature-icon">◎</div>
+                <div>
+                    <h4>Online or Offline</h4>
+                    <p>Conduct interviews remotely or at your office.</p>
+                </div>
+            </div>
+
+            <div class="sidebar-feature">
+                <div class="feature-icon">✓</div>
+                <div>
+                    <h4>Organized Hiring</h4>
+                    <p>Keep your recruitment process structured.</p>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Interview Form -->
+
+        <main class="schedule-card">
+
+            <div class="form-header">
+
+                <h1>Schedule Interview</h1>
+
+                <p>
+                    Enter the interview details for this candidate.
+                    All required fields must be completed.
+                </p>
+
+            </div>
+
+            <div class="form-body">
+
+                <!-- Candidate Details -->
+
+                <div class="candidate-info">
+
+                    <div class="candidate-info-title">
+                        Candidate Information
+                    </div>
+
+                    <p>
+                        <strong>Candidate:</strong>
+                        <span>{{ application.candidate_name }}</span>
+                    </p>
+
+                    <p>
+                        <strong>Job Title:</strong>
+                        <span>{{ application.job_title }}</span>
+                    </p>
+
+                    <p>
+                        <strong>Company:</strong>
+                        <span>{{ application.company_name }}</span>
+                    </p>
+
+                </div>
+
+                <!-- Interview Scheduling Form -->
+
+                <form method="POST">
+
+                    <div class="form-group">
+
+                        <label for="interview_date">
+                            Interview Date & Time
+                            <span class="required-star">*</span>
+                        </label>
+
+                        <input
+                            type="datetime-local"
+                            id="interview_date"
+                            name="interview_date"
+                            required
+                        >
+
+                        <span class="field-hint">
+                            Select the date and time of the interview.
+                        </span>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="interview_type">
+                            Interview Type
+                            <span class="required-star">*</span>
+                        </label>
+
+                        <select
+                            id="interview_type"
+                            name="interview_type"
+                            required
+                        >
+
+                            <option value="">
+                                Choose interview type
+                            </option>
+
+                            <option value="Online">
+                                Online Interview
+                            </option>
+
+                            <option value="Offline">
+                                Offline Interview
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="interview_link">
+                            Meeting Link
+                        </label>
+
+                        <input
+                            type="url"
+                            id="interview_link"
+                            name="interview_link"
+                            placeholder="https://meet.google.com/..."
+                        >
+
+                        <span class="field-hint">
+                            Required for online interviews. Paste your
+                            Google Meet, Zoom, or Microsoft Teams link.
+                        </span>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="notes">
+                            Interview Notes
+                        </label>
+
+                        <textarea
+                            id="notes"
+                            name="notes"
+                            placeholder="Enter interview instructions, topics, or additional details..."
+                        ></textarea>
+
+                    </div>
+
+                    <button type="submit" class="schedule-button">
+                        <span>📅</span>
+                        Schedule Interview
+                        <span>→</span>
+                    </button>
+
+                    <div class="form-footer">
+                        Please verify the interview date and details
+                        before scheduling.
+                    </div>
+
+                </form>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+</body>
+</html>

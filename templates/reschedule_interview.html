@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reschedule Interview - CareerLaunch</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #172554, #1e3a8a);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #e2e8f0;
+        }
+
+        .container {
+    max-width: 650px;
+    margin: 20px auto;
+    background: #172554;
+    padding: 38px;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    border: 1px solid #334155;
+}
+
+        h1 {
+    color: #ffffff;
+    text-align: center;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 28px;
+}
+
+        .candidate {
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-left: 4px solid #2563eb;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 28px;
+            color: #1e293b;
+            line-height: 1.8;
+        }
+
+        label {
+    display: block;
+    margin-top: 20px;
+    font-weight: 600;
+    color: #e2e8f0;
+    font-size: 14px;
+}
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px 14px;
+            margin-top: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            background: #f8fafc;
+            color: #0f172a;
+            font-family: inherit;
+            font-size: 14px;
+            transition: 0.2s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 28px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.25);
+            transition: all 0.25s ease;
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .back:hover {
+            color: #1e40af;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .container {
+                padding: 24px 18px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Reschedule Interview</h1>
+
+    <div class="candidate">
+        <strong>Candidate:</strong> {{ interview.candidate_name }}<br>
+        <strong>Job Position:</strong> {{ interview.job_title }}
+    </div>
+
+    <form method="POST">
+
+        <label>New Interview Date and Time</label>
+        <input
+            type="datetime-local"
+            name="interview_date"
+            value="{{ interview.interview_date.strftime('%Y-%m-%dT%H:%M') }}"
+            required
+        >
+
+        <label>Interview Type</label>
+        <select name="interview_type" required>
+            <option value="Online"
+                {% if interview.interview_type == 'Online' %}selected{% endif %}>
+                Online
+            </option>
+            <option value="Offline"
+                {% if interview.interview_type == 'Offline' %}selected{% endif %}>
+                Offline
+            </option>
+        </select>
+
+        <label>Meeting Link (for online interview)</label>
+        <input
+            type="url"
+            name="interview_link"
+            value="{{ interview.interview_link or '' }}"
+            placeholder="https://meet.google.com/..."
+        >
+
+        <label>Interview Notes</label>
+        <textarea name="notes" rows="4">{{ interview.notes or '' }}</textarea>
+
+        <button type="submit">Update Interview Schedule</button>
+
+    </form>
+
+    <a href="{{ url_for('recruiter_interviews') }}" class="back">
+        ← Back to Interview Management
+    </a>
+
+</div>
+
+</body>
+</html>

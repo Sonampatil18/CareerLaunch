@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | CareerLaunch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0 0 30px;
+            font-family: Arial, sans-serif;
+            background: #070d1a;
+            color: #e2e8f0;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            width: 100%;
+            background: #101d2d;
+            padding: 25px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #243449;
+            margin-bottom: 30px;
+        }
+
+        .navbar h2 {
+            color: #60a5fa;
+            font-size: 30px;
+            margin: 0;
+        }
+
+        .navbar a {
+            color: #e2e8f0;
+            text-decoration: none;
+            margin-left: 28px;
+            font-size: 16px;
+        }
+
+        .navbar a:hover {
+            color: #60a5fa;
+        }
+
+        /* Profile Card */
+        .profile-container {
+            max-width: 520px;
+            width: calc(100% - 30px);
+            margin: 25px auto;
+            padding: 28px;
+            background: #101d2d;
+            border: 1px solid #243449;
+            border-radius: 20px;
+        }
+
+        h1 {
+            font-size: 23px;
+            margin: 0 0 6px;
+            color: #f8fafc;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 13px;
+            margin: 0 0 22px;
+        }
+
+        .section-title {
+            color: #60a5fa;
+            font-size: 16px;
+            margin: 22px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #243449;
+        }
+
+        .form-group {
+            width: 100%;
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            background: #0b1524;
+            color: #f1f5f9;
+            border: 1px solid #334155;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #60a5fa;
+        }
+
+        .form-group textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+
+        .help-text {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .resume-current {
+            padding: 13px;
+            margin-bottom: 15px;
+            background: #0b1524;
+            border: 1px solid #334155;
+            border-radius: 9px;
+            font-size: 13px;
+        }
+
+        .resume-current a {
+            color: #60a5fa;
+            text-decoration: none;
+            margin-left: 6px;
+        }
+
+        .resume-current a:hover {
+            text-decoration: underline;
+        }
+
+        .update-btn {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .update-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .flash-message {
+            padding: 10px;
+            margin-bottom: 15px;
+            background: #172554;
+            color: #93c5fd;
+            border: 1px solid #1e40af;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 18px 5%;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .navbar h2 {
+                font-size: 25px;
+            }
+
+            .navbar a {
+                margin: 0 8px;
+                font-size: 13px;
+            }
+
+            .profile-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <h2>CareerLaunch</h2>
+
+        <div>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('jobs') }}">Find Jobs</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <!-- Profile Card -->
+    <div class="profile-container">
+
+        <h1>My Profile</h1>
+        <p class="subtitle">Update your profile details.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <!-- Personal Information -->
+            <h3 class="section-title">Personal Information</h3>
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="name"
+       value="{{ user.name or '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="text" name="phone"
+                       value="{{ user.phone or '' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email"
+                       value="{{ user.email }}" required>
+            </div>
+
+            <!-- Professional Information -->
+            <h3 class="section-title">Professional Information</h3>
+
+            <div class="form-group">
+                <label>Education</label>
+                <input type="text" name="education"
+                       value="{{ user.education or '' }}">
+            </div>
+
+            <!-- LOCATION -->
+<div class="form-group">
+    <label>Current / Preferred Location</label>
+    <input type="text"
+           name="location"
+           value="{{ user.location or '' }}"
+           placeholder="e.g. Pune, Maharashtra">
+</div>
+
+<!-- EXPERIENCE -->
+<div class="form-group">
+    <label>Work Experience (Years)</label>
+    <input type="number"
+           name="experience_years"
+           min="0"
+           max="50"
+           step="0.5"
+           value="{{ user.experience_years or 0 }}">
+    <span class="help-text">
+        Enter 0 if you are a fresher.
+    </span>
+</div>
+
+            <div class="form-group">
+                <label>Skills</label>
+                <textarea name="skills"
+                          placeholder="Python, HTML, CSS, JavaScript">{{ user.skills or '' }}</textarea>
+                <span class="help-text">
+                    Separate skills using commas.
+                </span>
+            </div>
+
+            <!-- Resume -->
+            <h3 class="section-title">Resume</h3>
+
+            <div class="form-group">
+                <label>Upload Resume (PDF)</label>
+                <input type="file" name="resume" accept=".pdf">
+                <span class="help-text">PDF format only.</span>
+            </div>
+
+            {% if user.resume %}
+                <div class="resume-current">
+                    <strong>Current Resume:</strong>
+                    <a href="{{ url_for('static', filename='uploads/' + user.resume) }}"
+                       target="_blank">
+                        View Resume ↗
+                    </a>
+                </div>
+            {% endif %}
+
+            <button type="submit" class="update-btn">
+                Update Profile
+            </button>
+
+        </form>
+    </div>
+
+</body>
+</html>

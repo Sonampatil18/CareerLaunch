@@ -1,0 +1,980 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Candidate Dashboard | CareerLaunch</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 245px;
+            background: #0f172a;
+            color: white;
+            padding: 28px 18px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            padding: 0 12px;
+            margin-bottom: 40px;
+        }
+
+        .brand span {
+            color: #60a5fa;
+        }
+
+        .sidebar-label {
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 25px 12px 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #cbd5e1;
+            padding: 13px 14px;
+            margin: 5px 0;
+            border-radius: 9px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #1e40af;
+            color: white;
+        }
+
+        .sidebar a.logout {
+            margin-top: 35px;
+            color: #fca5a5;
+        }
+
+        /* Main content */
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .user-badge {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .user-badge span {
+            color: #2563eb;
+        }
+
+        /* Flash messages */
+        .flash-message {
+            padding: 13px 16px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .flash-message.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .flash-message.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Statistics */
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+        }
+
+        .stat-card p {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .stat-card h2 {
+            font-size: 30px;
+            color: #0f172a;
+        }
+
+        .stat-card.blue {
+            border-top: 3px solid #2563eb;
+        }
+
+        .stat-card.green {
+            border-top: 3px solid #16a34a;
+        }
+
+        .stat-card.red {
+            border-top: 3px solid #dc2626;
+        }
+
+        .stat-card.purple {
+            border-top: 3px solid #9333ea;
+        }
+
+        .stat-card.orange {
+            border-top: 3px solid #ea580c;
+        }
+
+        .stat-card.gray {
+            border-top: 3px solid #64748b;
+        }
+
+        /* Search */
+        .search-section {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 30px;
+        }
+
+        .search-section h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .search-section p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 180px;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .search-form input:focus {
+            border-color: #2563eb;
+        }
+
+        .search-form button {
+            padding: 13px 22px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .search-form button:hover {
+            background: #1d4ed8;
+        }
+
+        /* Sections */
+        .content-section {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+        }
+
+        .section-header p {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .view-all {
+            color: #2563eb;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* Application cards */
+        .applications-grid,
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .application-card,
+        .recommendation-card {
+            padding: 22px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        .application-card h3,
+        .recommendation-card h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .detail {
+            font-size: 13px;
+            color: #475569;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Job match */
+        .match-percentage {
+            color: #2563eb;
+            font-weight: 800;
+        }
+
+        .match-progress {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 12px 0 18px;
+        }
+
+        .match-progress-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #2563eb, #60a5fa);
+            border-radius: 20px;
+        }
+
+        .missing-skills {
+            color: #dc2626;
+        }
+
+        .no-missing-skills {
+            color: #16a34a;
+        }
+
+        .learning-recommendations {
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 9px;
+            margin-top: 15px;
+        }
+
+        .learning-recommendations h4 {
+            font-size: 14px;
+            color: #1d4ed8;
+            margin-bottom: 10px;
+        }
+
+        .learning-recommendations ul {
+            padding-left: 20px;
+        }
+
+        .learning-recommendations li {
+            font-size: 13px;
+            color: #475569;
+            margin: 7px 0;
+        }
+
+        .job-view-btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+
+        .job-view-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .empty-state {
+            color: #64748b;
+            font-size: 14px;
+            padding: 20px 0;
+        }
+
+        /* Dashboard links */
+        .shortcut-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .shortcut-card {
+            background: white;
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            transition: 0.25s;
+        }
+
+        .shortcut-card:hover {
+            transform: translateY(-4px);
+            border-color: #93c5fd;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+        }
+
+        .shortcut-icon {
+            font-size: 26px;
+            margin-bottom: 15px;
+        }
+
+        .shortcut-card h3 {
+            font-size: 17px;
+            margin-bottom: 10px;
+        }
+
+        .shortcut-card p {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 17px;
+        }
+
+        .shortcut-card a {
+            color: #2563eb;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            padding: 20px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .shortcut-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 800px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .brand {
+                margin-bottom: 18px;
+            }
+
+            .sidebar-label {
+                display: none;
+            }
+
+            .sidebar a {
+                display: inline-block;
+                margin: 4px;
+            }
+
+            .sidebar a.logout {
+                margin-top: 4px;
+            }
+
+            .main-content {
+                padding: 22px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 550px) {
+            .main-content {
+                padding: 15px;
+            }
+
+            .stats-grid,
+            .applications-grid,
+            .recommendations-grid,
+            .shortcut-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome h1 {
+                font-size: 23px;
+            }
+
+            .content-section,
+            .search-section {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            Career<span>Launch</span>
+        </div>
+
+        <div class="sidebar-label">Main Menu</div>
+
+        <a href="{{ url_for('dashboard') }}" class="active">
+            🏠 Dashboard
+        </a>
+
+        <a href="{{ url_for('jobs') }}">
+            🔍 Find Jobs
+        </a>
+
+        <a href="{{ url_for('my_applications') }}">
+            📄 My Applications
+        </a>
+
+        <a href="{{ url_for('saved_jobs') }}">
+            ⭐ Saved Jobs
+        </a>
+
+        <div class="sidebar-label">Career Tools</div>
+
+        <a href="{{ url_for('my_interviews') }}">
+            📅 My Interviews
+        </a>
+
+        <a href="{{ url_for('skill_analyzer') }}">
+            🎯 Skill Gap Analyzer
+        </a>
+
+        <a href="{{ url_for('profile') }}">
+            👤 My Profile
+        </a>
+
+        <div class="sidebar-label">Account</div>
+
+        <a href="{{ url_for('home') }}">
+            🌐 Home Page
+        </a>
+
+        <a href="{{ url_for('logout') }}" class="logout">
+            🚪 Logout
+        </a>
+
+    </aside>
+
+    <!-- Main Dashboard -->
+    <main class="main-content">
+
+        <!-- Welcome -->
+        <div class="topbar">
+
+            <div class="welcome">
+                <h1>Welcome back, {{ session['user_name'] }}! 👋</h1>
+
+                <p>
+                    Manage your job search and take the next step
+                    in your career journey.
+                </p>
+            </div>
+
+            <div class="user-badge">
+                Candidate <span>● Active</span>
+            </div>
+
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Statistics -->
+        <h2 class="section-title">Your Dashboard Overview</h2>
+
+        <div class="stats-grid">
+
+            <div class="stat-card blue">
+                <p>Total Applications</p>
+                <h2>{{ application_stats.total_applications or 0 }}</h2>
+            </div>
+
+            <div class="stat-card green">
+                <p>Shortlisted</p>
+                <h2>{{ application_stats.shortlisted or 0 }}</h2>
+            </div>
+
+            <div class="stat-card red">
+                <p>Rejected</p>
+                <h2>{{ application_stats.rejected or 0 }}</h2>
+            </div>
+
+            <div class="stat-card purple">
+                <p>Scheduled Interviews</p>
+                <h2>{{ interview_stats.scheduled_interviews or 0 }}</h2>
+            </div>
+
+            <div class="stat-card green">
+                <p>Completed Interviews</p>
+                <h2>{{ interview_stats.completed_interviews or 0 }}</h2>
+            </div>
+
+            <div class="stat-card orange">
+                <p>Cancelled Interviews</p>
+                <h2>{{ interview_stats.cancelled_interviews or 0 }}</h2>
+            </div>
+
+            <div class="stat-card gray">
+                <p>Total Interviews</p>
+                <h2>{{ interview_stats.total_interviews or 0 }}</h2>
+            </div>
+
+        </div>
+
+        <!-- Quick Job Search -->
+        <section class="search-section">
+
+            <h2>🔍 Quick Job Search</h2>
+
+            <p>
+                Find opportunities that match your career goals.
+            </p>
+
+            <form method="GET"
+                  action="{{ url_for('jobs') }}"
+                  class="search-form">
+
+                <input
+                    type="text"
+                    name="keyword"
+                    placeholder="Job title or company"
+                >
+
+                <input
+                    type="text"
+                    name="location"
+                    placeholder="Enter location"
+                >
+
+                <button type="submit">
+                    Search Jobs →
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Recent Applications -->
+        <section class="content-section">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>📄 Recent Applications</h2>
+                    <p>Track your latest job applications.</p>
+                </div>
+
+                <a href="{{ url_for('my_applications') }}"
+                   class="view-all">
+                    View All →
+                </a>
+
+            </div>
+
+            {% if recent_applications %}
+
+                <div class="applications-grid">
+
+                    {% for application in recent_applications %}
+
+                        <div class="application-card">
+
+                            <h3>{{ application.job_title }}</h3>
+
+                            <p class="detail">
+                                <strong>Company:</strong>
+                                {{ application.company_name }}
+                            </p>
+
+                            <p class="detail">
+                                <strong>Location:</strong>
+                                {{ application.location }}
+                            </p>
+
+                            <p class="detail">
+                                <strong>Salary:</strong>
+                                {{ application.salary }}
+                            </p>
+
+                            <p class="detail">
+                                <strong>Applied Date:</strong>
+                                {{ application.applied_at }}
+                            </p>
+
+                            <p class="detail">
+                                <strong>Status:</strong>
+                                <span class="status">
+                                    {{ application.status }}
+                                </span>
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <p class="empty-state">
+                    You have not applied for any jobs yet.
+                    Explore jobs and start applying!
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Recommended Jobs -->
+        <section class="content-section">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>🎯 Recommended Jobs For You</h2>
+                    <p>
+                        Jobs matched with the skills in your profile.
+                    </p>
+                </div>
+
+            </div>
+
+            {% if recommended_jobs %}
+
+                <div class="recommendations-grid">
+
+                    {% for job in recommended_jobs %}
+
+                        <div class="recommendation-card">
+
+                            <h3>{{ job.job_title }}</h3>
+
+                            <p class="detail">
+                                <strong>Company:</strong>
+                                {{ job.company_name }}
+                            </p>
+
+                            <p class="detail">
+                                <strong>Location:</strong>
+                                {{ job.location or 'Not specified' }}
+                            </p>
+
+                            <p class="detail">
+                                <strong>Salary:</strong>
+                                {{ job.salary or 'Not specified' }}
+                            </p>
+
+                            <p class="detail">
+                                <strong>Matching Skills:</strong>
+                                {{ job.matching_skills | join(', ') }}
+                            </p>
+
+                            <p class="detail">
+                                <strong>Skills Matched:</strong>
+                                {{ job.match_count }}
+                            </p>
+
+                            <p class="detail">
+                                <strong>Job Match:</strong>
+                                <span class="match-percentage">
+                                    {{ job.match_percentage }}%
+                                </span>
+                            </p>
+
+                            <div class="match-progress">
+
+                                <div class="match-progress-fill"
+                                     data-match="{{ job.match_percentage }}">
+                                </div>
+
+                            </div>
+
+                            <p class="detail">
+                                <strong>Missing Skills:</strong>
+
+                                {% if not job.required_skills %}
+    <span style="color: #64748b;">
+        Required skills not specified.
+    </span>
+
+{% elif job.missing_skills %}
+    <span class="missing-skills">
+        {{ job.missing_skills | join(', ') }}
+    </span>
+
+{% else %}
+    <span class="no-missing-skills">
+        All required skills matched!
+    </span>
+{% endif %}
+
+                            </p>
+
+                            {% if job.learning_recommendations %}
+
+                                <div class="learning-recommendations">
+
+                                    <h4>📚 Recommended Learning</h4>
+
+                                    <ul>
+                                        {% for recommendation in job.learning_recommendations %}
+                                            <li>{{ recommendation }}</li>
+                                        {% endfor %}
+                                    </ul>
+
+                                </div>
+
+                            {% endif %}
+
+                            <a href="{{ url_for('jobs', keyword=job.job_title) }}"
+                               class="job-view-btn">
+                                View Job →
+                            </a>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <p class="empty-state">
+                    No matching jobs found right now.
+                    Update your profile skills or check again later.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Dashboard Shortcuts -->
+        <section class="content-section">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>⚡ Quick Access</h2>
+                    <p>Access your career tools easily.</p>
+                </div>
+
+            </div>
+
+            <div class="shortcut-grid">
+
+                <div class="shortcut-card">
+                    <div class="shortcut-icon">🔍</div>
+                    <h3>Find Jobs</h3>
+                    <p>
+                        Explore job opportunities that match your skills.
+                    </p>
+                    <a href="{{ url_for('jobs') }}">
+                        Explore Jobs →
+                    </a>
+                </div>
+
+                <div class="shortcut-card">
+                    <div class="shortcut-icon">📄</div>
+                    <h3>My Applications</h3>
+                    <p>
+                        Track the status of your job applications.
+                    </p>
+                    <a href="{{ url_for('my_applications') }}">
+                        View Applications →
+                    </a>
+                </div>
+
+                <div class="shortcut-card">
+                    <div class="shortcut-icon">📅</div>
+                    <h3>My Interviews</h3>
+                    <p>
+                        Manage your upcoming and completed interviews.
+                    </p>
+                    <a href="{{ url_for('my_interviews') }}">
+                        View Interviews →
+                    </a>
+                </div>
+
+                <div class="shortcut-card">
+                    <div class="shortcut-icon">🎯</div>
+                    <h3>Skill Gap Analyzer</h3>
+                    <p>
+                        Discover skills you need to improve for your target role.
+                    </p>
+                    <a href="{{ url_for('skill_analyzer') }}">
+                        Analyze Skills →
+                    </a>
+                </div>
+
+                <div class="shortcut-card">
+                    <div class="shortcut-icon">👤</div>
+                    <h3>My Profile</h3>
+                    <p>
+                        Update your name, email, phone, education and skills.
+                    </p>
+                    <a href="{{ url_for('profile') }}">
+                        Manage Profile →
+                    </a>
+                </div>
+
+                <div class="shortcut-card">
+                    <div class="shortcut-icon">⭐</div>
+                    <h3>My Saved Jobs</h3>
+                    <p>
+                        Keep your favorite job opportunities saved for later.
+                    </p>
+                    <a href="{{ url_for('saved_jobs') }}">
+                        View Saved Jobs →
+                    </a>
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            © 2026 CareerLaunch | Smart Career & Job Application Management System
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+    document.querySelectorAll(".match-progress-fill").forEach(function(bar) {
+
+        let percentage = parseFloat(bar.getAttribute("data-match")) || 0;
+
+        percentage = Math.max(0, Math.min(100, percentage));
+
+        bar.style.width = percentage + "%";
+
+    });
+</script>
+
+</body>
+</html>

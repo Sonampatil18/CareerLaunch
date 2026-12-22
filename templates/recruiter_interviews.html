@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Interviews - CareerLaunch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #070d1a;
+            color: #e2e8f0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .interview-container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        /* Back Link */
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #60a5fa;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: #93c5fd;
+        }
+
+        /* Page Heading */
+        .interview-container > h1 {
+            color: #f8fafc;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .interview-container > p {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        /* Interview Card */
+        .interview-card {
+            background: #101d2d;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            border: 1px solid #243449;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            transition: border-color 0.2s;
+        }
+
+        .interview-card:hover {
+            border-color: #3b82f6;
+        }
+
+        .interview-card h2 {
+            color: #60a5fa;
+            font-size: 22px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .interview-card p {
+            margin: 12px 0;
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .interview-card strong {
+            color: #f1f5f9;
+            font-weight: 600;
+        }
+
+        /* Status */
+        .status {
+            font-weight: bold;
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .status-scheduled {
+            color: #60a5fa;
+            background: rgba(37, 99, 235, 0.15);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+        }
+
+        .status-completed {
+            color: #4ade80;
+            background: rgba(22, 163, 74, 0.15);
+            border: 1px solid rgba(22, 163, 74, 0.3);
+        }
+
+        .status-cancelled {
+            color: #f87171;
+            background: rgba(220, 38, 38, 0.15);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+
+        .status-default {
+            color: #cbd5e1;
+            background: rgba(148, 163, 184, 0.12);
+            border: 1px solid #334155;
+        }
+
+        /* Meeting Link */
+        .meeting-link {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .meeting-link:hover {
+            color: #93c5fd;
+            text-decoration: underline;
+        }
+
+        /* Empty Message */
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+            background: #101d2d;
+            border: 1px solid #243449;
+            border-radius: 12px;
+        }
+
+        .empty-message h2 {
+            color: #f1f5f9;
+            font-size: 22px;
+        }
+
+        .empty-message p {
+            color: #94a3b8;
+        }
+
+        /* Action Buttons */
+        .action-btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 7px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            margin-top: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .reschedule-btn {
+            background: #2563eb;
+        }
+
+        .reschedule-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .cancel-btn {
+            background: #dc2626;
+        }
+
+        .cancel-btn:hover {
+            background: #b91c1c;
+        }
+
+        .complete-btn {
+            background: #16a34a;
+        }
+
+        .complete-btn:hover {
+            background: #15803d;
+        }
+
+        /* Flash Messages */
+        .success {
+            color: #4ade80;
+            font-weight: bold;
+            background: rgba(22, 163, 74, 0.12);
+            border: 1px solid rgba(22, 163, 74, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .error {
+            color: #f87171;
+            font-weight: bold;
+            background: rgba(220, 38, 38, 0.12);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .interview-container {
+                margin: 20px auto;
+                padding: 15px;
+            }
+
+            .interview-container > h1 {
+                font-size: 25px;
+            }
+
+            .interview-card {
+                padding: 18px;
+            }
+
+            .action-btn {
+                padding: 9px 12px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="interview-container">
+
+        <a href="{{ url_for('recruiter_dashboard') }}"
+           class="back-link">
+            ← Back to Recruiter Dashboard
+        </a>
+
+        <h1>Interview Management</h1>
+
+        <p>View and manage candidate interviews.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        {% if interviews %}
+
+            {% for interview in interviews %}
+
+                <div class="interview-card">
+
+                    <h2>{{ interview.job_title }}</h2>
+
+                    <p>
+                        <strong>Candidate:</strong>
+                        {{ interview.candidate_name }}
+                    </p>
+
+                    <p>
+                        <strong>Email:</strong>
+                        {{ interview.candidate_email }}
+                    </p>
+
+                    <p>
+                        <strong>Company:</strong>
+                        {{ interview.company_name }}
+                    </p>
+
+                    <p>
+                        <strong>Interview Date:</strong>
+                        {{ interview.interview_date }}
+                    </p>
+
+                    <p>
+                        <strong>Interview Type:</strong>
+                        {{ interview.interview_type }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+
+                        <span class="status
+                            {% if interview.status == 'Scheduled' %}
+                                status-scheduled
+                            {% elif interview.status == 'Completed' %}
+                                status-completed
+                            {% elif interview.status == 'Cancelled' %}
+                                status-cancelled
+                            {% else %}
+                                status-default
+                            {% endif %}">
+                            {{ interview.status }}
+                        </span>
+                    </p>
+
+                    <p>
+                        <strong>Notes:</strong>
+                        {{ interview.notes or "No notes available" }}
+                    </p>
+
+                    {% if interview.interview_link %}
+                        <p>
+                            <strong>Meeting Link:</strong>
+
+                            <a class="meeting-link"
+                               href="{{ interview.interview_link }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                Join Interview
+                            </a>
+                        </p>
+                    {% endif %}
+
+                    <!-- Interview Management Actions -->
+
+                    {% if interview.status == "Scheduled" %}
+
+                        <!-- Reschedule Button -->
+                        <a href="{{ url_for(
+                            'reschedule_interview',
+                            interview_id=interview.interview_id
+                        ) }}"
+                           class="action-btn reschedule-btn">
+                            Reschedule Interview
+                        </a>
+
+                        <!-- Cancel Button -->
+                        <form method="POST"
+                              action="{{ url_for(
+                                  'cancel_interview',
+                                  interview_id=interview.interview_id
+                              ) }}"
+                              style="display:inline-block; margin-left:8px;"
+                              onsubmit="return confirm('Are you sure you want to cancel this interview?');">
+
+                            <button type="submit"
+                                    class="action-btn cancel-btn">
+                                Cancel Interview
+                            </button>
+
+                        </form>
+
+                        <!-- Complete Button -->
+                        <form method="POST"
+                              action="{{ url_for(
+                                  'complete_interview',
+                                  interview_id=interview.interview_id
+                              ) }}"
+                              style="display:inline-block; margin-left:8px;"
+                              onsubmit="return confirm('Mark this interview as completed?');">
+
+                            <button type="submit"
+                                    class="action-btn complete-btn">
+                                Mark as Completed
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-message">
+
+                <h2>No Interviews Scheduled</h2>
+
+                <p>
+                    Scheduled candidate interviews will appear here.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

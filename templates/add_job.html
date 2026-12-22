@@ -1,0 +1,662 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Post a Job | CareerLaunch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #070d1a;
+            color: #f1f5f9;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: #0c1728;
+            border-bottom: 1px solid #243247;
+            padding: 14px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .brand-name {
+            color: #f8fafc;
+            font-size: 21px;
+            font-weight: 750;
+        }
+
+        .brand-name span {
+            color: #60a5fa;
+        }
+
+        .navbar-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .navbar-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .navbar-links a:hover {
+            color: #60a5fa;
+        }
+
+        .navbar-links .logout-btn {
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.10);
+            border: 1px solid rgba(239, 68, 68, 0.20);
+            border-radius: 9px;
+            padding: 10px 15px;
+        }
+
+        /* MAIN CONTAINER */
+        .page-container {
+            max-width: 760px;
+            margin: 28px auto;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px;
+            font-size: 29px;
+            font-weight: 750;
+            color: #f8fafc;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .workspace-badge {
+            background: #14243c;
+            border: 1px solid #263b5b;
+            color: #93c5fd;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* FLASH MESSAGES */
+        .flash-message {
+            padding: 11px 14px;
+            border-radius: 9px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .flash-message.success {
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #86efac;
+        }
+
+        .flash-message.error {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        /* FORM CARD */
+        .form-card {
+            background: #101d2d;
+            border: 1px solid #24354a;
+            border-radius: 15px;
+            padding: 23px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .form-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #26364b;
+        }
+
+        .form-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: rgba(37, 99, 235, 0.17);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .form-card-header h2 {
+            margin: 0 0 5px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .form-card-header p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* FORM */
+        .job-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-group label {
+            color: #dbe5f2;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .required {
+            color: #60a5fa;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            background: #0b1524;
+            border: 1px solid #33445a;
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #e2e8f0;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-group input,
+        .form-group select {
+            height: 42px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        #required_skills {
+            height: 65px;
+            min-height: 65px;
+        }
+
+        #job_description {
+            height: 90px;
+            min-height: 90px;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #718096;
+        }
+
+        .form-group select option {
+            background: #101d2d;
+            color: #e2e8f0;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.12);
+        }
+
+        .helper-text {
+            color: #8494a9;
+            font-size: 11px;
+        }
+
+        /* FORM FOOTER */
+        .form-footer {
+            border-top: 1px solid #26364b;
+            padding-top: 16px;
+            margin-top: 2px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .form-note {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .cancel-btn {
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            color: #cbd5e1;
+            background: #18263a;
+            border: 1px solid #33445a;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .cancel-btn:hover {
+            background: #24354a;
+        }
+
+        .post-job-btn {
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .post-job-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 14px rgba(37, 99, 235, 0.25);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 650px) {
+            .navbar {
+                flex-direction: column;
+                gap: 14px;
+                align-items: flex-start;
+                padding: 15px 5%;
+            }
+
+            .navbar-links {
+                width: 100%;
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .page-container {
+                margin: 22px auto;
+                padding: 0 14px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .page-header h1 {
+                font-size: 25px;
+            }
+
+            .form-card {
+                padding: 18px 15px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .form-footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .form-actions {
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+
+        <a href="{{ url_for('recruiter_dashboard') }}" class="brand">
+            <div class="brand-icon">C</div>
+
+            <div class="brand-name">
+                Career<span>Launch</span>
+            </div>
+        </a>
+
+        <div class="navbar-links">
+            <a href="{{ url_for('recruiter_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('add_job') }}">Post a Job</a>
+            <a href="{{ url_for('recruiter_applicants') }}">Applicants</a>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout ↗</a>
+        </div>
+
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="page-container">
+
+        <div class="page-header">
+
+            <div>
+                <h1>Post a New Job</h1>
+
+                <p>
+                    Create job vacancies and attract talented candidates.
+                </p>
+            </div>
+
+            <div class="workspace-badge">
+                ✦ Recruitment Workspace
+            </div>
+
+        </div>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- JOB FORM -->
+        <section class="form-card">
+
+            <div class="form-card-header">
+
+                <div class="form-icon">💼</div>
+
+                <div>
+                    <h3 style="color: #f8fafc; font-size: 20px; font-weight: 700;">
+    Job Details
+</h3>
+                    <p>Enter the details of the opportunity you want to publish.</p>
+                </div>
+
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('add_job') }}"
+                  class="job-form">
+
+                <!-- JOB TITLE AND COMPANY -->
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="job_title">
+                            Job Title <span class="required">*</span>
+                        </label>
+
+                        <input type="text"
+                               id="job_title"
+                               name="job_title"
+                               placeholder="e.g. Python Developer"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="company_name">
+                            Company Name <span class="required">*</span>
+                        </label>
+
+                        <input type="text"
+                               id="company_name"
+                               name="company_name"
+                               placeholder="Enter company name"
+                               required>
+                    </div>
+
+                </div>
+
+                <!-- LOCATION AND JOB TYPE -->
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="location">Location</label>
+
+                        <input type="text"
+                               id="location"
+                               name="location"
+                               placeholder="e.g. Pune, Maharashtra">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="job_type">Job Type</label>
+
+                        <select id="job_type" name="job_type">
+                            <option value="">Select Job Type</option>
+                            <option value="Full Time">Full Time</option>
+                            <option value="Part Time">Part Time</option>
+                            <option value="Internship">Internship</option>
+                            <option value="Remote">Remote</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- SALARY -->
+                <div class="form-group">
+
+                    <label for="salary">Salary / Compensation</label>
+
+                    <input type="text"
+                           id="salary"
+                           name="salary"
+                           placeholder="e.g. 3 - 4 LPA">
+
+                    <span class="helper-text">
+                        Enter the salary range or compensation offered.
+                    </span>
+
+                </div>
+
+<!-- NUMBER OF VACANCIES -->
+<div class="form-group">
+    <label for="vacancies">
+        Number of Vacancies <span class="required">*</span>
+    </label>
+
+    <input type="number"
+           id="vacancies"
+           name="vacancies"
+           min="1"
+           value="1"
+           required>
+
+    <span class="helper-text">
+        Enter the number of candidates you want to hire.
+    </span>
+</div>
+
+                <!-- EXPERIENCE REQUIREMENTS -->
+<div class="form-row">
+
+    <div class="form-group">
+        <label for="min_experience">
+            Minimum Experience (Years) <span class="required">*</span>
+        </label>
+
+        <input type="number"
+               id="min_experience"
+               name="min_experience"
+               min="0"
+               max="50"
+               value="0"
+               required>
+
+        <span class="helper-text">
+            Enter 0 for freshers.
+        </span>
+    </div>
+
+    <div class="form-group">
+        <label for="max_experience">
+            Maximum Experience (Years) <span class="required">*</span>
+        </label>
+
+        <input type="number"
+               id="max_experience"
+               name="max_experience"
+               min="0"
+               max="50"
+               value="0"
+               required>
+
+        <span class="helper-text">
+            Enter the maximum required experience.
+        </span>
+    </div>
+
+</div>
+
+<!-- EDUCATION REQUIREMENT -->
+<div class="form-group">
+    <label for="education_requirement">
+        Education Requirement
+    </label>
+
+    <select id="education_requirement"
+            name="education_requirement">
+        <option value="">Any Education</option>
+        <option value="10th Pass">10th Pass</option>
+        <option value="12th Pass">12th Pass</option>
+        <option value="Diploma">Diploma</option>
+        <option value="Graduate">Graduate</option>
+        <option value="B.Tech / B.E.">B.Tech / B.E.</option>
+        <option value="BCA / MCA">BCA / MCA</option>
+        <option value="Postgraduate">Postgraduate</option>
+    </select>
+
+    <span class="helper-text">
+        Select the minimum education qualification for this job.
+    </span>
+</div>
+
+                <!-- REQUIRED SKILLS -->
+                <div class="form-group">
+
+                    <label for="required_skills">Required Skills</label>
+
+                    <textarea id="required_skills"
+                              name="required_skills"
+                              rows="2"
+                              placeholder="e.g. Python, Flask, MySQL, HTML, CSS"></textarea>
+
+                    <span class="helper-text">
+                        Separate multiple skills using commas.
+                    </span>
+
+                </div>
+
+                <!-- JOB DESCRIPTION -->
+                <div class="form-group">
+
+                    <label for="job_description">Job Description</label>
+
+                    <textarea id="job_description"
+                              name="job_description"
+                              rows="3"
+                              placeholder="Describe job responsibilities, qualifications, and expectations."></textarea>
+
+                </div>
+
+                <!-- FORM FOOTER -->
+                <div class="form-footer">
+
+                    <span class="form-note">
+                        <span class="required">*</span> Required fields
+                    </span>
+
+                    <div class="form-actions">
+
+                        <a href="{{ url_for('recruiter_dashboard') }}"
+                           class="cancel-btn">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="post-job-btn">
+                            + Post Job
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

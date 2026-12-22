@@ -1,0 +1,399 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | CareerLaunch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+        }
+
+        .login-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+        }
+
+        /* Left Branding Panel */
+        .brand-panel {
+            background: #101828;
+            color: white;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-logo {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .brand-logo span {
+            color: #60a5fa;
+        }
+
+        .brand-content {
+            max-width: 500px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-content .eyebrow {
+            color: #93c5fd;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .brand-content h1 {
+            color: white;
+            font-size: clamp(36px, 4vw, 56px);
+            line-height: 1.15;
+            letter-spacing: -2px;
+            margin: 20px 0;
+        }
+
+        .brand-content h1 span {
+            color: #60a5fa;
+        }
+
+        .brand-content p {
+            color: #cbd5e1;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .brand-benefits {
+            margin-top: 35px;
+        }
+
+        .benefit {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0;
+            color: #e2e8f0;
+            font-size: 14px;
+        }
+
+        .benefit-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: #1e3a8a;
+            color: #93c5fd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .brand-footer {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .brand-panel::before {
+            content: "";
+            position: absolute;
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            background: rgba(37, 99, 235, 0.15);
+            right: -180px;
+            top: 15%;
+            filter: blur(2px);
+        }
+
+        /* Right Login Panel */
+        .form-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            background: #ffffff;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .mobile-logo {
+            display: none;
+            font-size: 24px;
+            font-weight: 800;
+            color: #101828;
+            margin-bottom: 35px;
+        }
+
+        .login-card .welcome-label {
+            color: #2563eb;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .login-card h2 {
+            font-size: 34px;
+            letter-spacing: -1.5px;
+            color: #101828;
+            margin: 12px 0;
+        }
+
+        .login-description {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .login-card label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #dbe2ea;
+            border-radius: 10px;
+            background: #f8fafc;
+            margin-bottom: 22px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .login-card input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+        }
+
+        .login-card button {
+            width: 100%;
+            padding: 15px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .login-card button:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .register-text {
+            text-align: center;
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 25px;
+        }
+
+        .register-text a {
+            color: #2563eb;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .back-home {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            color: #64748b;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .back-home:hover {
+            color: #2563eb;
+        }
+
+        .flash-message {
+            margin-bottom: 20px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 850px) {
+            .login-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .brand-panel {
+                display: none;
+            }
+
+            .form-panel {
+                padding: 25px;
+            }
+
+            .mobile-logo {
+                display: block;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-wrapper">
+
+    <!-- Left Branding Panel -->
+    <section class="brand-panel">
+
+        <div class="brand-logo">
+            Career<span>Launch</span>
+        </div>
+
+        <div class="brand-content">
+
+            <div class="eyebrow">Your career starts here</div>
+
+            <h1>
+                Find the right job.
+                <br>
+                <span>Build your future.</span>
+            </h1>
+
+            <p>
+                Discover opportunities, track your applications,
+                analyze your skills, and take the next step
+                in your professional journey.
+            </p>
+
+            <div class="brand-benefits">
+
+                <div class="benefit">
+                    <div class="benefit-icon">✓</div>
+                    Smart job recommendations
+                </div>
+
+                <div class="benefit">
+                    <div class="benefit-icon">✓</div>
+                    Track your job applications
+                </div>
+
+                <div class="benefit">
+                    <div class="benefit-icon">✓</div>
+                    Manage interviews in one place
+                </div>
+
+            </div>
+        </div>
+
+        <div class="brand-footer">
+            © 2026 CareerLaunch. Your career, your future.
+        </div>
+
+    </section>
+
+    <!-- Login Form Panel -->
+    <section class="form-panel">
+
+        <div class="login-card">
+
+            <div class="mobile-logo">
+                Career<span style="color:#2563eb;">Launch</span>
+            </div>
+
+            <div class="welcome-label">Welcome back</div>
+
+            <h2>Sign in to your account</h2>
+
+            <p class="login-description">
+                Enter your details below to continue your career journey.
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}">
+
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    required
+                >
+
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <div style="text-align: right; margin-top: -12px; margin-bottom: 20px;">
+    <a href="{{ url_for('forgot_password') }}"
+       style="color: #2563eb; font-size: 13px; font-weight: 600; text-decoration: none;">
+        Forgot Password?
+    </a>
+</div>
+
+                <button type="submit">
+                    Sign In to CareerLaunch →
+                </button>
+
+            </form>
+
+            <div class="register-text">
+                Don't have an account?
+                <a href="{{ url_for('register') }}">Create an account</a>
+            </div>
+
+            <a class="back-home" href="{{ url_for('home') }}">
+                ← Back to Home
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

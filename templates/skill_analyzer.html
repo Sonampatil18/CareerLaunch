@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Skill Gap Analyzer | CareerLaunch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #070d1a;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #101d2d;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #243449;
+        }
+
+        .navbar h2 {
+            color: #60a5fa;
+            margin: 0;
+        }
+
+        .navbar a {
+            color: #cbd5e1;
+            text-decoration: none;
+            margin-left: 22px;
+            font-size: 14px;
+        }
+
+        .navbar a:hover {
+            color: #60a5fa;
+        }
+
+        .dashboard-container {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 0 25px;
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .page-heading h1 {
+            color: #f8fafc;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: #94a3b8;
+            font-size: 15px;
+        }
+
+        .dashboard-card {
+            background: #101d2d;
+            border: 1px solid #243449;
+            border-radius: 14px;
+            padding: 30px;
+            margin-top: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        select,
+        textarea {
+            width: 100%;
+            padding: 14px;
+            background: #070d1a;
+            color: #f1f5f9;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        select:focus,
+        textarea:focus {
+            border-color: #60a5fa;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 130px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .result-title {
+            color: #60a5fa;
+            margin-bottom: 20px;
+        }
+
+        .match-score {
+            font-size: 36px;
+            color: #60a5fa;
+            margin: 20px 0;
+        }
+
+        .result-section {
+            margin-top: 25px;
+            padding: 18px;
+            background: #070d1a;
+            border: 1px solid #243449;
+            border-radius: 9px;
+        }
+
+        .result-section h3 {
+            color: #f8fafc;
+            margin-top: 0;
+        }
+
+        .result-section p {
+            color: #cbd5e1;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .navbar a {
+                margin: 5px;
+            }
+
+            .page-heading h1 {
+                font-size: 26px;
+            }
+
+            .dashboard-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>CareerLaunch</h2>
+
+        <div>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('jobs') }}">Find Jobs</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+
+        <div class="page-heading">
+            <h1>Skill Gap Analyzer</h1>
+            <p>Compare your skills with the skills required for a job.</p>
+        </div>
+
+        <div class="dashboard-card">
+
+            <form method="POST"
+                  action="{{ url_for('skill_analyzer') }}">
+
+                <div class="form-group">
+                    <label for="job_id">Select Job</label>
+
+                    <select name="job_id" id="job_id" required>
+                        <option value="">Choose a job</option>
+
+                        {% for job in jobs %}
+                            <option value="{{ job.id }}">
+                                {{ job.job_title }} - {{ job.company_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="skills">Enter Your Skills</label>
+
+                    <textarea
+                        name="skills"
+                        id="skills"
+                        rows="5"
+                        placeholder="Example: Python, Flask, HTML, CSS, JavaScript"
+                        required
+                    ></textarea>
+                </div>
+
+                <button type="submit">Analyze My Skills</button>
+
+            </form>
+
+        </div>
+
+        {% if analysis %}
+
+            <div class="dashboard-card">
+
+                <h2 class="result-title">Analysis Result</h2>
+
+                <h3>{{ analysis.job_title }}</h3>
+
+                <div class="match-score">
+                    {{ analysis.percentage }}% Skill Match
+                </div>
+
+                <div class="result-section">
+                    <h3>Matched Skills</h3>
+
+                    {% if analysis.matched %}
+                        <p>{{ analysis.matched | join(', ') }}</p>
+                    {% else %}
+                        <p>No matching skills found.</p>
+                    {% endif %}
+                </div>
+
+                <div class="result-section">
+                    <h3>Missing Skills</h3>
+
+                    {% if analysis.missing %}
+                        <p>{{ analysis.missing | join(', ') }}</p>
+                    {% else %}
+                        <p>You have all the listed required skills!</p>
+                    {% endif %}
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

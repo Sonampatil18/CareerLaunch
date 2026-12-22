@@ -1,0 +1,695 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CareerLaunch | Find Your Dream Job</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .home-navbar {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .home-logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .home-logo span {
+            color: #2563eb;
+        }
+
+        .home-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        .home-nav-links a {
+            color: #475569;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .home-nav-links a:hover {
+            color: #2563eb;
+        }
+
+        .nav-login {
+            padding: 10px 20px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+
+        .nav-register {
+            padding: 11px 20px;
+            background: #2563eb;
+            color: white !important;
+            border-radius: 8px;
+        }
+
+        .home-hero {
+            background: linear-gradient(135deg, #eff6ff, #f8fafc);
+            padding: 85px 7% 75px;
+            text-align: center;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .home-hero h1 {
+            font-size: clamp(36px, 5vw, 62px);
+            line-height: 1.2;
+            font-weight: 800;
+            margin-bottom: 22px;
+        }
+
+        .home-hero h1 span {
+            color: #2563eb;
+        }
+
+        .hero-description {
+            max-width: 650px;
+            margin: 0 auto 32px;
+            color: #64748b;
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+
+        .hero-primary {
+            background: #2563eb;
+            color: white;
+            padding: 14px 26px;
+            border-radius: 9px;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .hero-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .hero-secondary {
+            border: 1px solid #cbd5e1;
+            background: white;
+            color: #0f172a;
+            padding: 14px 26px;
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+        .hero-secondary:hover {
+            background: #f1f5f9;
+        }
+
+        .search-panel {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 14px;
+            border-radius: 14px;
+            display: flex;
+            gap: 12px;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+
+        .search-panel input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-panel input:focus {
+            border-color: #2563eb;
+        }
+
+        .search-panel button {
+            padding: 14px 22px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .search-panel button:hover {
+            background: #1d4ed8;
+        }
+
+        .home-stats {
+            display: flex;
+            justify-content: center;
+            gap: 65px;
+            flex-wrap: wrap;
+            padding: 35px 7%;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-item h2 {
+            color: #2563eb;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .stat-item p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .home-section {
+            padding: 75px 7%;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .section-heading h2 {
+            font-size: 34px;
+            margin-bottom: 12px;
+        }
+
+        .section-heading p {
+            color: #64748b;
+            line-height: 1.7;
+        }
+
+        .job-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        .home-job-card {
+            background: white;
+            padding: 28px;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            transition: 0.3s;
+        }
+
+        .home-job-card:hover {
+            transform: translateY(-5px);
+            border-color: #93c5fd;
+            box-shadow: 0 15px 30px rgba(15, 23, 42, 0.07);
+        }
+
+        .job-label {
+            display: inline-block;
+            background: #eff6ff;
+            color: #2563eb;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .home-job-card h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .company-name {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .job-detail {
+            color: #475569;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .home-apply {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            padding: 12px;
+            border: 1px solid #2563eb;
+            color: #2563eb;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .home-apply:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        .how-section {
+            background: white;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 25px;
+        }
+
+        .home-step-card {
+            text-align: center;
+            padding: 35px 25px;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            background: #f8fafc;
+        }
+
+        .step-icon {
+            width: 65px;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            background: #dbeafe;
+            border-radius: 15px;
+            font-size: 28px;
+        }
+
+        .home-step-card h3 {
+            font-size: 19px;
+            margin-bottom: 12px;
+        }
+
+        .home-step-card p {
+            color: #64748b;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .cta-section {
+            margin: 0 7% 70px;
+            padding: 55px 25px;
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .cta-section h2 {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .cta-section p {
+            color: #dbeafe;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: white;
+            color: #1d4ed8;
+            padding: 14px 25px;
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+        .home-footer {
+            background: #0f172a;
+            color: white;
+            padding: 40px 7%;
+            text-align: center;
+        }
+
+        .home-footer h2 {
+            margin-bottom: 12px;
+        }
+
+        .home-footer span {
+            color: #60a5fa;
+        }
+
+        .home-footer p {
+            color: #94a3b8;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        @media (max-width: 850px) {
+            .job-grid,
+            .steps-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .home-navbar {
+                justify-content: center;
+            }
+
+            .home-nav-links {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .job-grid,
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-panel {
+                flex-direction: column;
+            }
+
+            .search-panel input,
+            .search-panel button {
+                width: 100%;
+            }
+
+            .home-hero {
+                padding: 55px 5%;
+            }
+
+            .home-section {
+                padding: 55px 5%;
+            }
+
+            .home-stats {
+                gap: 30px;
+            }
+
+            .section-heading h2 {
+                font-size: 27px;
+            }
+
+            .home-nav-links {
+                gap: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header class="home-navbar">
+
+        <a href="{{ url_for('home') }}" class="home-logo">
+            Career<span>Launch</span>
+        </a>
+
+        <nav class="home-nav-links">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="#jobs">Find Jobs</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="{{ url_for('login') }}" class="nav-login">Login</a>
+            <a href="{{ url_for('register') }}" class="nav-register">Get Started</a>
+        </nav>
+
+    </header>
+
+    <!-- Hero Section -->
+    <section class="home-hero">
+
+        <div class="hero-tag">
+            ✨ YOUR NEXT CAREER OPPORTUNITY STARTS HERE
+        </div>
+
+        <h1>
+            Build Your Future.<br>
+            <span>Find Your Dream Job.</span>
+        </h1>
+
+        <p class="hero-description">
+            Discover exciting career opportunities, connect with recruiters,
+            track your applications and take the next step toward your
+            professional future with CareerLaunch.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="{{ url_for('register') }}" class="hero-primary">
+                Create Free Account →
+            </a>
+
+            <a href="#jobs" class="hero-secondary">
+                Explore Opportunities
+            </a>
+        </div>
+
+        <!-- Job Search Form -->
+        <form class="search-panel" action="{{ url_for('jobs') }}" method="GET">
+
+            <input
+                type="text"
+                name="keyword"
+                placeholder="Job title or keyword"
+            >
+
+            <input
+                type="text"
+                name="location"
+                placeholder="Location"
+            >
+
+            <button type="submit">
+                Search Jobs
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- Statistics -->
+    <section class="home-stats">
+
+        <div class="stat-item">
+            <h2>Career</h2>
+            <p>Opportunities for growth</p>
+        </div>
+
+        <div class="stat-item">
+            <h2>Smart</h2>
+            <p>Skill-based job matching</p>
+        </div>
+
+        <div class="stat-item">
+            <h2>Easy</h2>
+            <p>Application tracking</p>
+        </div>
+
+        <div class="stat-item">
+            <h2>Simple</h2>
+            <p>Interview management</p>
+        </div>
+
+    </section>
+
+    <!-- Featured Jobs -->
+    <section class="home-section" id="jobs">
+
+        <div class="section-heading">
+            <h2>Featured Opportunities</h2>
+            <p>
+                Explore career opportunities and take your first step
+                toward professional success.
+            </p>
+        </div>
+
+        <div class="job-grid">
+
+            <div class="home-job-card">
+
+                <span class="job-label">FULL TIME</span>
+
+                <h3>Junior Web Developer</h3>
+
+                <p class="company-name">Tech Solutions</p>
+
+                <p class="job-detail">📍 Pune, Maharashtra</p>
+
+                <p class="job-detail">💼 Experience: Fresher</p>
+
+                <a href="{{ url_for('login') }}" class="home-apply">
+                    Apply Now →
+                </a>
+
+            </div>
+
+            <div class="home-job-card">
+
+                <span class="job-label">FULL TIME</span>
+
+                <h3>Python Developer</h3>
+
+                <p class="company-name">Digital Innovations</p>
+
+                <p class="job-detail">📍 Mumbai, Maharashtra</p>
+
+                <p class="job-detail">💼 Experience: Fresher</p>
+
+                <a href="{{ url_for('login') }}" class="home-apply">
+                    Apply Now →
+                </a>
+
+            </div>
+
+            <div class="home-job-card">
+
+                <span class="job-label">INTERNSHIP</span>
+
+                <h3>Frontend Developer</h3>
+
+                <p class="company-name">Creative Technologies</p>
+
+                <p class="job-detail">📍 Remote</p>
+
+                <p class="job-detail">💼 Experience: Beginner</p>
+
+                <a href="{{ url_for('login') }}" class="home-apply">
+                    Apply Now →
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- How It Works -->
+    <section class="home-section how-section" id="how-it-works">
+
+        <div class="section-heading">
+            <h2>How CareerLaunch Works</h2>
+            <p>
+                Your career journey made simple in three easy steps.
+            </p>
+        </div>
+
+        <div class="steps-grid">
+
+            <div class="home-step-card">
+
+                <div class="step-icon">👤</div>
+
+                <h3>Create Your Profile</h3>
+
+                <p>
+                    Build your professional profile with your education,
+                    skills and resume.
+                </p>
+
+            </div>
+
+            <div class="home-step-card">
+
+                <div class="step-icon">🔍</div>
+
+                <h3>Discover Opportunities</h3>
+
+                <p>
+                    Search for jobs and explore opportunities
+                    that match your interests.
+                </p>
+
+            </div>
+
+            <div class="home-step-card">
+
+                <div class="step-icon">🚀</div>
+
+                <h3>Track Your Progress</h3>
+
+                <p>
+                    Apply for jobs, monitor application status
+                    and manage your interviews.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Call to Action -->
+    <section class="cta-section">
+
+        <h2>Ready to Launch Your Career?</h2>
+
+        <p>
+            Create your CareerLaunch account and begin exploring
+            new opportunities today.
+        </p>
+
+        <a href="{{ url_for('register') }}" class="cta-button">
+            Get Started Today →
+        </a>
+
+    </section>
+
+    <!-- Footer -->
+    <footer class="home-footer">
+
+        <h2>Career<span>Launch</span></h2>
+
+        <p>Your career journey starts here.</p>
+
+        <p>
+            © 2026 CareerLaunch. All rights reserved.
+        </p>
+
+    </footer>
+
+</body>
+</html>
