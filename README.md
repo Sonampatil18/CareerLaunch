@@ -18,12 +18,6 @@ The main objective of CareerLaunch is to create a user-friendly job portal where
 
 The application includes authentication, database integration, job management, application tracking, and interview scheduling.
 
-## 📸 Application Preview
-
-### Homepage
-
-![CareerLaunch Homepage](screenshots/home-page.webp.png)
-
 
 ## ✨ Features
 
